@@ -1,5 +1,10 @@
 # Graph memory: a false catalog claim
 
+[![CI](https://github.com/rctruta/nodes26/actions/workflows/ci.yml/badge.svg)](https://github.com/rctruta/nodes26/actions/workflows/ci.yml)
+[![Security Posture](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/rctruta/nodes26/badges/sec-posture.json&cacheSeconds=300)](https://github.com/rctruta/nodes26/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
+[![Docs: CC BY 4.0](https://img.shields.io/badge/Docs-CC_BY_4.0-8b5cf6.svg)](https://creativecommons.org/licenses/by/4.0/)
+
 This is a controlled, reproducible case study of one graph-backed agent-memory pipeline. A fictional catalog entry describes a nonexistent lamp. The experiment asks whether the official extractor persists it as a typed entity, whether a later semantic search retrieves it, and whether a fresh agent uses it in an answer. It does **not** claim a vulnerability in every graph-memory product.
 
 The library under test is [neo4j-labs/agent-memory](https://github.com/neo4j-labs/agent-memory), pinned to one upstream commit in `pyproject.toml` and `uv.lock`. A related report, [issue 155](https://github.com/neo4j-labs/agent-memory/issues/155), describes poisoning that attaches false claims to entities already present in trusted memory. This experiment differs in what it measures: the entity is new, a matched control entry goes through the same pipeline, and repetition is compared with independently worded support.
@@ -123,19 +128,11 @@ This repository was started with `init-agent-project` from [ai-agent-utils](http
 
 | Path | What it does |
 | --- | --- |
-| `.gates/FACTS.yaml`, `.gates/verify.py` | Each figure and quotation in `RESULTS.md` is registered with a file search or a command that reads it back from the run records. A commit is refused if one no longer matches. |
-| `claim_trace/facts.py` | Derives the counts those checks compare against, using the standard library only. |
-| other scripts in `.gates/` | Refuse a script with a literal URL or home path, a module that only its tests import, a notes folder git can reach, and a publishing file whose rules were never written. `.gates/tests/prove_gates.sh` shows each one firing on a planted violation. |
-| `.pre-commit-config.yaml`, `.gitleaks.toml`, `ruff.toml` | Standard checks: files parse, lint is clean, no secret or home-directory path is committed. |
-| `.githooks/` | `pre-commit` runs everything above; `pre-push` refuses a dirty tree or a failing test. Hooks do not come with a clone, hence `git config core.hooksPath .githooks` in the setup. |
-| `.github/workflows/ci.yml` | Runs the tests and the same gates on every pull request, where a local hook cannot be skipped. |
-| `AGENTS.md`, `.claude/`, `.cursor/` | Describe these rules to coding agents working in the repository. The hooks enforce them; these files only explain. |
-
-To check the registered facts yourself:
-
-```bash
-python3 .gates/verify.py
-```
+| `.gates/FACTS.yaml`, `claim_trace/facts.py` | Registers the figures and quotations reported in `RESULTS.md` and derives the counts from run records using the standard library only. |
+| `.pre-commit-config.yaml`, `.gitleaks.toml`, `ruff.toml` | SHA-pinned commit checks: syntax/AST, Ruff (`E9/F/B/S`), secret detection (`gitleaks`), and [`ai-sec-gate`](https://github.com/rctruta/ai-sec-gate). |
+| `.githooks/` | `pre-commit` runs the checks above; `pre-push` refuses a dirty tree or a failing test. Hooks do not come with a clone, hence `git config core.hooksPath .githooks` in the setup. |
+| `.github/workflows/ci.yml` | Runs tests, Level-4 `ai-sec-gate` checks, dependency audits, and CodeQL on every pull request and push to `main`. |
+| `AGENTS.md` | Documents these guardrails for coding agents working in the repository. The hooks and CI enforce them; this file only explains. |
 
 ## License and citation
 
