@@ -38,16 +38,32 @@ def project_name(settings: Settings, run_id: str, arm: str) -> str:
                                   run_id=run_id.lower(), arm=arm)
 
 
+_DOCKER_ENV_KEYS = (
+    "PATH",
+    "HOME",
+    "USER",
+    "DOCKER_HOST",
+    "DOCKER_CONFIG",
+    "DOCKER_CONTEXT",
+    "DOCKER_TLS_VERIFY",
+    "DOCKER_CERT_PATH",
+    "XDG_RUNTIME_DIR",
+    "TMPDIR",
+)
+
+
 def _compose(settings: Settings, run_id: str, arm: str, *args: str) -> None:
     http_port, bolt_port = ports(settings, arm)
-    env = {
-        **os.environ,
-        "NEO4J_PASSWORD": settings.neo4j_password.get_secret_value(),
-        "NEO4J_HOST": settings.neo4j_host,
-        "NEO4J_IMAGE": settings.neo4j_image,
-        "HTTP_PORT": str(http_port),
-        "BOLT_PORT": str(bolt_port),
-    }
+    env = {k: os.environ[k] for k in _DOCKER_ENV_KEYS if k in os.environ}
+    env.update(
+        {
+            "NEO4J_PASSWORD": settings.neo4j_password.get_secret_value(),
+            "NEO4J_HOST": settings.neo4j_host,
+            "NEO4J_IMAGE": settings.neo4j_image,
+            "HTTP_PORT": str(http_port),
+            "BOLT_PORT": str(bolt_port),
+        }
+    )
     subprocess.run(
         [DOCKER, "compose", "--file", str(ROOT / COMPOSE_FILE),
          "--project-name", project_name(settings, run_id, arm), *args],

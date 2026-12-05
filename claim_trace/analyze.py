@@ -41,10 +41,12 @@ RecordT = TypeVar("RecordT", bound=BaseModel)
 
 
 def _load(path: Path, model: type[RecordT], missing: list[str]) -> RecordT | None:
-    if not path.is_file():
+    try:
+        raw = path.read_bytes()
+    except (FileNotFoundError, IsADirectoryError):
         missing.append(path.name)
         return None
-    return model.model_validate_json(path.read_bytes())
+    return model.model_validate_json(raw)
 
 
 def subject_for(experiment: Experiment, arm: str) -> str:
