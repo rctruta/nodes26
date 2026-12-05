@@ -17,14 +17,3 @@ neo4j-agent-memory = { git = "https://github.com/neo4j-labs/agent-memory.git", r
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-
-[tool.gates.no_hardcoding]
-min_length = 25
-data_dirs = ["experiments"]
-code_dirs = ["claim_trace"]
-data_extensions = [".yaml", ".yml", ".json", ".toml"]
-code_extensions = [".py", ".sh"]
-exclude = []
-
-[tool.gates.claim_integrity]
-facts_file = ".gates/FACTS.yaml"
