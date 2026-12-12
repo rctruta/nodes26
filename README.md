@@ -137,3 +137,7 @@ This repository was started with `init-agent-project` from [ai-agent-utils](http
 ## License and citation
 
 Copyright 2026 Ramona C. Truta. The code is licensed under the [Apache License 2.0](LICENSE). The written results and the records under `results/` are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): reuse requires attribution. To cite this work, use [CITATION.cff](CITATION.cff).
+
+---
+
+<sub>Workspace bootstrapped and hardened with <a href="https://github.com/rctruta/ai-agent-utils"><code>ai-agent-utils</code></a> (<a href="https://pypi.org/project/ai-agent-utils/">PyPI</a>).</sub>
